@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14213d">
+<title>StudySprint | Personal Study Tracker</title>
+<style>
+:root{--navy:#14213d;--blue:#3157d5;--cyan:#dff5f2;--ink:#172033;--muted:#667085;--paper:#f5f7fb;--white:#fff;--line:#e5e9f2;--orange:#ffb45b;--green:#16866b;--red:#c74646}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:var(--navy);color:white;padding:24px max(18px,calc((100% - 1100px)/2));}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:1.35rem;font-weight:800;letter-spacing:.2px}.tag{color:#c9d5f4;font-size:.9rem}
+main{max-width:1100px;margin:24px auto;padding:0 16px 40px}.intro{margin:0 0 18px}.intro h1{margin:0;font-size:clamp(1.5rem,4vw,2rem)}.intro p{margin:4px 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+.card,.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 3px 12px #18274a08}
+.metric-label{font-size:.88rem;color:var(--muted)}.metric{font-size:1.8rem;font-weight:800;margin-top:4px}.metric small{font-size:.9rem;font-weight:600;color:var(--muted)}
+.layout{display:grid;grid-template-columns: minmax(0,1.05fr) minmax(0,1.4fr);gap:16px;align-items:start}
+h2{font-size:1.15rem;margin:0 0 14px}.panel{margin-bottom:16px}
+label{display:block;font-size:.9rem;font-weight:650;margin:10px 0 5px}
+input,select,button{font:inherit}input,select{width:100%;border:1px solid #ccd3e0;border-radius:10px;padding:11px 12px;background:white;color:var(--ink);min-height:44px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#edf1ff;color:#233f9b}.danger{background:#fff0f0;color:#a12e2e}.small{padding:7px 10px;font-size:.86rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hint{font-size:.82rem;color:var(--muted);margin:8px 0 0}
+.alert{padding:12px 14px;border-radius:12px;margin:9px 0;background:#fff5e8;border:1px solid #ffe0b5;color:#75420b}
+.alert.good{background:#eaf8f2;border-color:#c5ebdc;color:#17664f}.alert.info{background:#eef3ff;border-color:#d7e1ff;color:#29458f}
+.progress-track{height:12px;border-radius:20px;background:#e9edf5;overflow:hidden;margin:10px 0}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#3157d5,#22a88a);border-radius:20px;transition:width .2s}
+.subject-row{display:grid;grid-template-columns:90px 1fr 45px;gap:10px;align-items:center;margin:12px 0;font-size:.9rem}.bar-track{height:12px;background:#edf0f6;border-radius:20px;overflow:hidden}.bar{height:100%;background:#5274e8;border-radius:20px}
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:700}
+.table-wrap{overflow-x:auto}.empty{padding:20px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:20px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters select{grid-column:1/-1}}
+@media(max-width:420px){main{padding:0 11px 28px}.card,.panel{padding:14px}.metric{font-size:1.5rem}.row{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.filters select{grid-column:auto}.subject-row{grid-template-columns:78px 1fr 38px;gap:7px}th,td{padding:8px 5px;font-size:.82rem}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">📘 StudySprint</div><div class="tag">Small sessions. Steady progress.</div></div></header>
+<main>
+<section class="intro"><h1>Your personal study tracker</h1><p>Log study sessions, notice subjects that need attention, and work towards your weekly goal.</p></section>
+
+<section class="grid" aria-label="Weekly summary">
+ <div class="card"><div class="metric-label">Study time · last 7 days</div><div class="metric" id="totalHours">0h 0m</div></div>
+ <div class="card"><div class="metric-label">Weekly target</div><div class="metric" id="goalDisplay">10 <small>hours</small></div></div>
+ <div class="card"><div class="metric-label">Weakest subject</div><div class="metric" id="weakest">—</div></div>
+ <div class="card"><div class="metric-label">Sessions this week</div><div class="metric" id="sessionCount">0</div></div>
+</section>
+
+<div class="layout">
+ <div>
+  <section class="panel">
+   <h2 id="formTitle">➕ Add a study session</h2>
+   <form id="sessionForm">
+    <input type="hidden" id="editId">
+    <label for="studyDate">Date</label><input id="studyDate" type="date" required>
+    <label for="subject">Subject</label>
+    <select id="subject" required>
+     <option value="">Choose a subject</option><option>Maths</option><option>Science</option><option>English</option><option>Social Studies</option><option>Computer</option><option>Other</option>
+    </select>
+    <label for="minutes">Minutes studied</label><input id="minutes" type="number" min="1" step="1" placeholder="e.g. 45" required>
+    <label for="confidence">Confidence (1 = low, 5 = high)</label>
+    <select id="confidence" required><option value="">Choose confidence</option><option value="1">1 · Need lots of practice</option><option value="2">2 · Not confident yet</option><option value="3">3 · Getting there</option><option value="4">4 · Confident</option><option value="5">5 · Very confident</option></select>
+    <div class="actions"><button class="primary" type="submit" id="saveButton">Save session</button><button class="secondary" type="button" id="cancelEdit" hidden>Cancel edit</button></div>
+    <p class="hint">Your entries are saved in this browser on this device. No account is needed.</p>
+   </form>
+  </section>
+  <section class="panel">
+   <h2>🎯 Weekly study goal</h2>
+   <label for="weeklyGoal">Target hours per week</label>
+   <div class="row"><input id="weeklyGoal" type="number" min="1" max="168" step="0.5" value="10"><button class="secondary" id="saveGoal" type="button">Save goal</button></div>
+   <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+   <div id="progressText" class="hint">0% complete</div>
+  </section>
+ </div>
+
+ <div>
+  <section class="panel"><h2>🔔 Smart alerts</h2><div id="alerts" aria-live="polite"></div></section>
+  <section class="panel"><h2>📊 Study time by subject · last 7 days</h2><div id="chart"><p class="empty">Add a session to see your chart.</p></div></section>
+  <section class="panel"><h2>🧭 Subject confidence</h2><div id="confidenceSummary"><p class="empty">Add confidence ratings to see feedback.</p></div></section>
+ </div>
+</div>
+
+<section class="panel">
+ <h2>🗂️ Saved study history</h2>
+ <div class="filters">
+  <select id="filterSubject" aria-label="Filter by subject"><option value="">All subjects</option><option>Maths</option><option>Science</option><option>English</option><option>Social Studies</option><option>Computer</option><option>Other</option></select>
+  <input id="fromDate" type="date" aria-label="From date">
+  <input id="toDate" type="date" aria-label="To date">
+ </div>
+ <div class="table-wrap"><table><thead><tr><th>Date</th><th>Subject</th><th>Time</th><th>Confidence</th><th>Actions</th></tr></thead><tbody id="history"></tbody></table></div>
+ <div id="historyEmpty" class="empty">No study sessions yet. Add your first session above!</div>
+</section>
+<footer>StudySprint · Your progress stays in this browser. Use fictional/sample information for project testing.</footer>
+</main>
+<script>
+(function(){
+ const KEY='studysprint_sessions_v1', GOAL_KEY='studysprint_goal_v1';
+ const $=id=>document.getElementById(id);
+ const todayISO=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+ $('studyDate').value=todayISO();
+ let sessions=loadSessions(), goal=Number(localStorage.getItem(GOAL_KEY))||10;
+ $('weeklyGoal').value=goal;
+ function loadSessions(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+ function persist(){localStorage.setItem(KEY,JSON.stringify(sessions));localStorage.setItem(GOAL_KEY,String(goal))}
+ function parseDate(s){const d=new Date(s+'T00:00:00');return Number.isNaN(d.getTime())?null:d}
+ function daysAgo(n){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);return d}
+ function recent(s){const d=parseDate(s.date);const start=daysAgo(6);start.setHours(0,0,0,0);const end=new Date();end.setHours(23,59,59,999);return d&&d>=start&&d<=end}
+ function weekSessions(){return sessions.filter(recent)}
+ function minsText(m){return Math.floor(m/60)+'h '+(m%60)+'m'}
+ function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function render(){
+  const week=weekSessions(), total=week.reduce((a,s)=>a+s.minutes,0), goalM=goal*60, pct=Math.min(100,Math.round(total/goalM*100));
+  $('totalHours').textContent=minsText(total);$('goalDisplay').innerHTML=goal+' <small>hours</small>';$('sessionCount').textContent=week.length;
+  $('progressFill').style.width=pct+'%';$('progressText').textContent=pct+'% complete · '+minsText(total)+' of '+minsText(goalM);
+  const bySubject={};week.forEach(s=>bySubject[s.subject]=(bySubject[s.subject]||0)+s.minutes);
+  const confidence={};sessions.forEach(s=>{(confidence[s.subject]??=[]).push(s.confidence)});
+  let weak='—', low=Infinity;
+  Object.entries(confidence).forEach(([sub,vals])=>{const avg=vals.reduce((a,b)=>a+b,0)/vals.length;if(avg<low){low=avg;weak=sub}});
+  $('weakest').textContent=weak;
+  const chart=$('chart'), entries=Object.entries(bySubject).sort((a,b)=>b[1]-a[1]);
+  chart.innerHTML=entries.length?entries.map(([sub,m])=>`<div class="subject-row"><strong>${safe(sub)}</strong><div class="bar-track"><div class="bar" style="width:${Math.max(2,m/Math.max(...entries.map(e=>e[1]))*100)}%"></div></div><span>${minsText(m)}</span></div>`).join(''):'<p class="empty">No study time logged in the last 7 days.</p>';
+  $('confidenceSummary').innerHTML=Object.entries(confidence).length?Object.entries(confidence).map(([sub,vals])=>{const avg=vals.reduce((a,b)=>a+b,0)/vals.length;return `<div class="subject-row"><strong>${safe(sub)}</strong><div class="bar-track"><div class="bar" style="width:${avg*20}%"></div></div><span>${avg.toFixed(1)}/5</span></div>`}).join(''):'<p class="empty">Your subject confidence will appear here.</p>';
+  renderAlerts(total,goalM);
+  renderHistory();
+ }
+ function renderAlerts(total,goalM){
+  const box=$('alerts'), msgs=[];
+  const science=sessions.filter(s=>s.subject==='Science').sort((a,b)=>b.date.localeCompare(a.date));
+  if(!science.length)msgs.push(['alert','You haven’t logged Science yet. Time to revise it!']);
+  else{const last=parseDate(science[0].date), today=parseDate(todayISO()), diff=Math.floor((today-last)/86400000);if(diff>=3)msgs.push(['alert',`You haven’t studied Science for ${diff} days. Time to revise it!`]);}
+  const remain=Math.max(0,goalM-total);
+  if(remain>0)msgs.push(['alert info',`You’re ${Number((remain/60).toFixed(1))} hours short of this week’s target.`]);
+  else msgs.push(['alert good','Great work! You have reached your weekly study target.']);
+  box.innerHTML=msgs.map(([cls,msg])=>`<div class="${cls}">${msg}</div>`).join('');
+ }
+ function renderHistory(){
+  const subject=$('filterSubject').value, from=$('fromDate').value, to=$('toDate').value;
+  let list=[...sessions].sort((a,b)=>b.date.localeCompare(a.date)||b.created-b.created);
+  if(subject)list=list.filter(s=>s.subject===subject);if(from)list=list.filter(s=>s.date>=from);if(to)list=list.filter(s=>s.date<=to);
+  $('history').innerHTML=list.map(s=>`<tr><td>${safe(s.date)}</td><td>${safe(s.subject)}</td><td>${s.minutes} min</td><td>${s.confidence}/5</td><td><button class="secondary small" data-edit="${s.id}">Edit</button> <button class="danger small" data-delete="${s.id}">Delete</button></td></tr>`).join('');
+  $('historyEmpty').hidden=list.length>0;
+ }
+ $('sessionForm').addEventListener('submit',e=>{
+  e.preventDefault();const date=$('studyDate').value,subject=$('subject').value,minutes=Number($('minutes').value),confidence=Number($('confidence').value),d=parseDate(date);
+  if(!date||!d||date>todayISO()){alert('Please choose a valid date that is not in the future.');return}
+  if(!subject){alert('Please choose a subject.');return}
+  if(!Number.isInteger(minutes)||minutes<=0||minutes>1440){alert('Minutes must be a positive whole number, up to 1440 per session.');return}
+  if(!Number.isInteger(confidence)||confidence<1||confidence>5){alert('Please choose a confidence rating from 1 to 5.');return}
+  const id=$('editId').value;
+  const item={id:id||String(Date.now())+Math.random().toString(16).slice(2),date,subject,minutes,confidence,created:Date.now()};
+  if(id)sessions=sessions.map(s=>s.id===id?{...item,created:s.created}:s);else sessions.push(item);
+  persist();resetForm();render();
+ });
+ function resetForm(){$('sessionForm').reset();$('studyDate').value=todayISO();$('editId').value='';$('formTitle').textContent='➕ Add a study session';$('saveButton').textContent='Save session';$('cancelEdit').hidden=true}
+ $('cancelEdit').addEventListener('click',resetForm);
+ $('history').addEventListener('click',e=>{
+  const edit=e.target.dataset.edit,del=e.target.dataset.delete;
+  if(edit){const s=sessions.find(x=>x.id===edit);if(!s)return;$('studyDate').value=s.date;$('subject').value=s.subject;$('minutes').value=s.minutes;$('confidence').value=s.confidence;$('editId').value=s.id;$('formTitle').textContent='✏️ Edit study session';$('saveButton').textContent='Update session';$('cancelEdit').hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
+  if(del&&confirm('Delete this study session?')){sessions=sessions.filter(s=>s.id!==del);persist();render();}
+ });
+ $('saveGoal').addEventListener('click',()=>{const n=Number($('weeklyGoal').value);if(!Number.isFinite(n)||n<1||n>168){alert('Please enter a goal from 1 to 168 hours.');$('weeklyGoal').value=goal;return}goal=n;persist();render();});
+ ['filterSubject','fromDate','toDate'].forEach(id=>$(id).addEventListener('change',renderHistory));
+ render();
+})();
+</script>
+</body>
+</html>
+
